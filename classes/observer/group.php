@@ -40,15 +40,6 @@ class group {
         if (!$etherpads) {
             return;
         }
-        $config = get_config('etherpadlite');
-
-        try {
-            $client = \mod_etherpadlite\api\client::get_instance($config->apikey, $config->url);
-        } catch (\mod_etherpadlite\api\api_exception $e) {
-            \core\notification::add($e->getMessage(), \core\notification::ERROR);
-
-            return;
-        }
 
         $etherpads = $DB->get_records('etherpadlite', ['course' => $data['courseid']]);
         $mgroupdb  = [];
@@ -63,11 +54,6 @@ class group {
                 $mgroup            = [];
                 $mgroup['padid']   = $etherpad->id;
                 $mgroup['groupid'] = $event->objectid;
-                try {
-                    $padid = $client->create_group_pad($epgroupid, $config->padname . $event->objectid);
-                } catch (\Exception $e) {
-                    continue;
-                }
                 $mgroupdb[] = $mgroup;
             }
         }
@@ -84,7 +70,7 @@ class group {
 
         $config = get_config('etherpadlite');
 
-        $sql = 'SELECT mg.id, mg.groupid, e.id, e.uri
+        $sql = 'SELECT mg.id, mg.groupid, mg.padid, e.uri
                   FROM {etherpadlite_mgroups} mg
                   LEFT JOIN {etherpadlite} e ON e.id  = mg.padid
                  WHERE e.course = :courseid AND mg.groupid = :groupid';
@@ -92,7 +78,7 @@ class group {
         $nextruntime = self::get_next_runtime($config->deletemgrouppad);
 
         foreach ($records as $record) {
-            self::delete_mgroup_pad_adhoc_task($record->uri, $record->id, $record, $nextruntime);
+            self::delete_mgroup_pad_adhoc_task($record->uri, $record->padid, $record, $nextruntime);
         }
     }
 
@@ -109,15 +95,6 @@ class group {
             return;
         }
         $other  = $event->other;
-        $config = get_config('etherpadlite');
-
-        try {
-            $client = \mod_etherpadlite\api\client::get_instance($config->apikey, $config->url);
-        } catch (\mod_etherpadlite\api\api_exception $e) {
-            \core\notification::add($e->getMessage(), \core\notification::ERROR);
-
-            return;
-        }
 
         foreach ($etherpads as $etherpad) {
             $padid     = $etherpad->uri;
@@ -128,11 +105,6 @@ class group {
                 $mgroup            = [];
                 $mgroup['padid']   = $etherpad->id;
                 $mgroup['groupid'] = $other['groupid'];
-                try {
-                    $padid = $client->create_group_pad($epgroupid, $config->padname . $event->objectid);
-                } catch (\Exception $e) {
-                    continue;
-                }
                 $DB->insert_record('etherpadlite_mgroups', $mgroup);
             }
         }
@@ -186,12 +158,6 @@ class group {
             $data['course']    = $eventdata['courseid'];
             $config            = get_config('etherpadlite');
 
-            try {
-                $client = \mod_etherpadlite\api\client::get_instance($config->apikey, $config->url);
-            } catch (\mod_etherpadlite\api\api_exception $e) {
-                return;
-            }
-
             if ($data['groupmode'] == 0) {
                 $mgrouppads = $DB->get_records('etherpadlite_mgroups', ['padid' => $etherpadlite->id]);
                 if ($mgrouppads) {
@@ -221,11 +187,6 @@ class group {
                         $mgroup->padid   = $etherpadlite->id;
                         $mgroup->groupid = $group->id;
                         $mgroupdb[]      = $mgroup;
-                        try {
-                            $padid = $client->create_group_pad($epgroupid, $config->padname . $group->id);
-                        } catch (\Exception $e) {
-                            continue;
-                        }
                     }
                 }
                 $DB->insert_records('etherpadlite_mgroups', $mgroupdb);

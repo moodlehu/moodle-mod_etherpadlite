@@ -24,6 +24,7 @@
  * @copyright  2012 Humboldt-Universität zu Berlin <moodle-support@cms.hu-berlin.de>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die;
 
 if ($hassiteconfig && $ADMIN->fulltree) {
@@ -130,7 +131,7 @@ if ($hassiteconfig && $ADMIN->fulltree) {
             'etherpadlite/ssl',
             get_string('ssl', 'etherpadlite'),
             get_string('ssldesc', 'etherpadlite'),
-            '0'
+            1
         )
     );
     $settings->add(
@@ -138,7 +139,7 @@ if ($hassiteconfig && $ADMIN->fulltree) {
             'etherpadlite/check_ssl',
             get_string('checkssl', 'etherpadlite'),
             get_string('checkssldesc', 'etherpadlite'),
-            0
+            1
         )
     );
 

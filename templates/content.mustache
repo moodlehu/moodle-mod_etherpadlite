@@ -31,10 +31,12 @@
         "hasnotice"        : 1,
         "noticetype"       : "warning",
         "courseurl"        : "https://example.com/course/view.php?id=2",
-        "notice"           : "The etherpad server url is not configured for this site"
+        "notice"           : "The etherpad server url is not configured for this site",
+        "groupselector"    : "<select><option value=\"0\">All participants</option></select>"
     }
 
 }}
+{{{groupselector}}}
 {{#hasnotice}}
 <div class="alert alert-{{noticetype}} alert-block " role="alert">
     {{notice}}
