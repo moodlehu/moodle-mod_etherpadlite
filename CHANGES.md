@@ -4,6 +4,13 @@ moodle-mod_etherpadlite
 Changes
 -------
 
+### v4.4.4
+* Make lib/tests/db/plugin_checks_test.php pass, resolves (#90)
+* Enable SSL and TLS certificate verification by default (#93)
+* Remove "unserialize()" and check data during backup restore (#94)
+* Separating pad creation from activity creation #95
+* Optimize code structure of view.php
+
 ### v4.4.3
 * Improved URL checking in the test tool, suitable for installations in a subdirectory
 * Apply moodle coding style
