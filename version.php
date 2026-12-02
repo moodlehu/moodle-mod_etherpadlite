@@ -24,10 +24,11 @@
  * @copyright  2012 Humboldt-UniversitÃ¤t zu Berlin <moodle-support@cms.hu-berlin.de>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die;
 
-$plugin->version   = 2025041602;  // The current module version.
-$plugin->release   = 'v5.0.3 (2026012300)';
+$plugin->version   = 2025041700;  // The current module version.
+$plugin->release   = 'v5.0.4 (2026120200)';
 $plugin->requires  = 2025040800;
 $plugin->component = 'mod_etherpadlite';
 $plugin->maturity  = MATURITY_STABLE;

@@ -4,6 +4,14 @@ moodle-mod_etherpadlite
 Changes
 -------
 
+### v5.0.4
+* Correct button classes in activity overview (#89)
+* Make lib/tests/db/plugin_checks_test.php pass, resolves (#90)
+* Enable SSL and TLS certificate verification by default (#93)
+* Remove "unserialize()" and check data during backup restore (#94)
+* Separating pad creation from activity creation #95
+* Optimize code structure of view.php
+
 ### v5.0.3
 * Activity information for Moodle 5.1 activity chooser (#87 and #88)
 * Improved URL checking in the test tool, suitable for installations in a subdirectory
