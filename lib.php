@@ -17,24 +17,13 @@
 /**
  * Library of functions and constants for module etherpadlite.
  *
- * This file should have two well differenced parts:
- *   - All the core Moodle functions, neeeded to allow
- *     the module to work integrated in Moodle.
- *   - All the etherpadlite specific functions, needed
- *     to implement all the module logic. Please, note
- *     that, if the module become complex and this lib
- *     grows a lot, it's HIGHLY recommended to move all
- *     these module specific functions to a new php file,
- *     called "locallib.php" (see forum, quiz...). This will
- *     help to save some memory when Moodle is performing
- *     actions across all modules.
- *
  * @package    mod_etherpadlite
  *
  * @author     Timo Welde <tjwelde@gmail.com>
  * @copyright  2012 Humboldt-Universität zu Berlin <moodle-support@cms.hu-berlin.de>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 define('ETHERPADLITE_RESETFORM_RESET', 'etherpadlite_reset_data_');
 
 /**
@@ -64,12 +53,7 @@ function etherpadlite_add_instance(stdClass $etherpadlite, $mform = null) {
         throw new \moodle_exception('could not create etherpad group');
     }
 
-    if (!$padid = $client->create_group_pad($epgroupid, $config->padname)) {
-        // The pad already exists or something else went wrong.
-        throw new \moodle_exception('could not create etherpad group pad');
-    }
-
-    $etherpadlite->uri = $padid;
+    $etherpadlite->uri = $epgroupid . '$' . $config->padname;
 
     $etherpadlite->timecreated = time();
 
@@ -85,12 +69,6 @@ function etherpadlite_add_instance(stdClass $etherpadlite, $mform = null) {
             $mgroup->padid   = $padinstanceid;
             $mgroup->groupid = $group->id;
             $mgroupdb[]      = $mgroup;
-
-            try {
-                $padid = $client->create_group_pad($epgroupid, $config->padname . $group->id);
-            } catch (Exception $e) {
-                continue;
-            }
         }
         $DB->insert_records('etherpadlite_mgroups', $mgroupdb);
     }
@@ -110,7 +88,6 @@ function etherpadlite_add_instance(stdClass $etherpadlite, $mform = null) {
  */
 function etherpadlite_update_instance(stdClass $etherpadlite, $mform = null) {
     global $DB;
-    require_once(__DIR__ . '/locallib.php');
 
     $etherpadlite->timemodified = time();
     $etherpadlite->id           = $etherpadlite->instance;
@@ -132,7 +109,7 @@ function etherpadlite_update_instance(stdClass $etherpadlite, $mform = null) {
     }
     if ($formdata->groupmode != 0) {
         // Deletion will be done by adhoc task triggered by cm_update.
-        mod_etherpadlite_add_mgrouppads($formdata, $etherpadlite->id, $etherpadliteuri, $client);
+        \mod_etherpadlite\util::add_mgrouppads($formdata, $etherpadlite->id, $etherpadliteuri);
     }
 
     return $DB->update_record('etherpadlite', $etherpadlite);
@@ -148,7 +125,6 @@ function etherpadlite_update_instance(stdClass $etherpadlite, $mform = null) {
  */
 function etherpadlite_delete_instance($id) {
     global $DB;
-    require_once(__DIR__ . '/locallib.php');
 
     if (!$etherpadlite = $DB->get_record('etherpadlite', ['id' => $id])) {
         return false;
@@ -162,12 +138,13 @@ function etherpadlite_delete_instance($id) {
     try {
         $client = \mod_etherpadlite\api\client::get_instance($config->apikey, $config->url);
 
+        // Get the groupID (Etherpad group not moodle group!).
         $padid     = $etherpadlite->uri;
-        $epgroupid = explode('$', $padid);
-        $epgroupid = $epgroupid[0];
+        $uriparts = explode('$', $padid);
+        $epgroupid = $uriparts[0]; // The etherpad group id (not the moodle group id!).
 
         // Delete pads for moodle groups and respective DB entry.
-        mod_etherpadlite_delete_all_mgrouppads($id, $padid, $client);
+        \mod_etherpadlite\util::delete_all_mgrouppads($id, $padid, $client);
 
         $client->delete_pad($padid);
         $client->delete_group($epgroupid);

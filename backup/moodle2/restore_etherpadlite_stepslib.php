@@ -101,12 +101,6 @@ class restore_etherpadlite_activity_structure_step extends restore_activity_stru
                 $mgroup['padid']   = $newitemid;
                 $mgroup['groupid'] = $group->id;
                 $mgroupdb[]        = $mgroup;
-
-                try {
-                    $padid = $client->create_group_pad($epgroupid, $config->padname . $group->id);
-                } catch (Exception $e) {
-                    continue;
-                }
             }
             $DB->insert_records('etherpadlite_mgroups', $mgroupdb);
         }
@@ -123,17 +117,25 @@ class restore_etherpadlite_activity_structure_step extends restore_activity_stru
         $config = get_config('etherpadlite');
         $data   = (object) $data;
 
+        // Create instance of api client.
         try {
             $client = \mod_etherpadlite\api\client::get_instance($config->apikey, $config->url);
         } catch (\mod_etherpadlite\api\api_exception $e) {
             \core\notification::add($e->getMessage(), \core\notification::ERROR);
-
             return;
         }
 
         $newid        = $this->get_new_parentid('etherpadlite');
         $etherpadlite = $DB->get_record('etherpadlite', ['id' => $newid]);
+        // Check course access.
+        $context = \context_course::instance($etherpadlite->course);
+        if (!has_capability('mod/etherpadlite:addinstance', $context)) {
+            return;
+        }
         $padid        = $etherpadlite->uri;
+        // Get the groupID (Etherpad group not moodle group!).
+        $uriparts = explode('$', $padid);
+        $epgroupid = $uriparts[0]; // The etherpad group id (not the moodle group id!).
 
         // Set the content for the main pad.
         try {
@@ -145,11 +147,22 @@ class restore_etherpadlite_activity_structure_step extends restore_activity_stru
         }
 
         if (!empty($data->grouppaddata)) {
-            $grouppaddata = unserialize($data->grouppaddata);
+            // Replaced "unserialized()" with a specialised parser.
+            $grouppaddata = \mod_etherpadlite\parser::parse_serialized($data->grouppaddata);
             foreach ($grouppaddata as $oldgroupid => $grouppadcontent) {
                 $newgroupid = $this->get_mappingid('group', $oldgroupid);
+                // Check the newgroupid is valid.
+                if (!$group = groups_get_group($newgroupid)) {
+                    continue;
+                } else {
+                    if ($group->courseid != $etherpadlite->course) {
+                        continue;
+                    }
+                }
+
                 $grouppadid = $padid . $newgroupid;
                 try {
+                    $client->create_group_pad($epgroupid, $config->padname . $newgroupid);
                     $client->set_text($grouppadid, $grouppadcontent->text);
                     $client->set_html($grouppadid, $grouppadcontent->html);
                 } catch (Exception $e) {
