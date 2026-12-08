@@ -121,7 +121,7 @@ class group {
         $config = get_config('etherpadlite');
 
         $other = $event->other;
-        $sql   = 'SELECT mg.id, mg.groupid, e.id, e.uri
+        $sql   = 'SELECT mg.id, mg.groupid, mg.padid, e.uri
                   FROM {etherpadlite_mgroups} mg
                   LEFT JOIN {etherpadlite} e ON e.id  = mg.padid
                   LEFT JOIN {course_modules} cm ON e.id  = cm.instance
@@ -132,7 +132,7 @@ class group {
         );
         $nextruntime = self::get_next_runtime($config->deletemgrouppad);
         foreach ($records as $record) {
-            self::delete_mgroup_pad_adhoc_task($record->uri, $record->id, $record, $nextruntime);
+            self::delete_mgroup_pad_adhoc_task($record->uri, $record->padid, $record, $nextruntime);
         }
     }
 
