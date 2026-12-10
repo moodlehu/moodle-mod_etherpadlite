@@ -207,7 +207,7 @@ class group {
                 break;
             case 1:
                 $nextruntime = $timenow;
-                // No break here!
+                break;
             case 2:
                 $nextruntime = $timenow + 3600;
                 break;
