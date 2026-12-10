@@ -76,6 +76,9 @@ class group {
                  WHERE e.course = :courseid AND mg.groupid = :groupid';
         $records     = $DB->get_records_sql($sql, ['courseid' => $event->courseid, 'groupid' => $event->objectid]);
         $nextruntime = self::get_next_runtime($config->deletemgrouppad);
+        if ($nextruntime === null) {
+            return;
+        }
 
         foreach ($records as $record) {
             self::delete_mgroup_pad_adhoc_task($record->uri, $record->padid, $record, $nextruntime);
@@ -131,6 +134,9 @@ class group {
             ['courseid' => $event->courseid, 'groupid' => $other['groupid'], 'groupingid' => $event->objectid]
         );
         $nextruntime = self::get_next_runtime($config->deletemgrouppad);
+        if ($nextruntime === null) {
+            return;
+        }
         foreach ($records as $record) {
             self::delete_mgroup_pad_adhoc_task($record->uri, $record->id, $record, $nextruntime);
         }
