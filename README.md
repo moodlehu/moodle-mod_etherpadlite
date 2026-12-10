@@ -58,6 +58,25 @@ When you want, that the server is only accessible via Moodle, then I recommend t
 7. Verify HTTPS cert: This lets curl check, if the https cert of the etherpadlite server is valid, to prevent man in the middle attacks
 8. Guests allowed to write?: As described
 
+## Privacy
+
+When a user opens an Etherpad activity, the plugin may send their Moodle user ID
+and full name to the configured Etherpad server to identify the author. Guest
+access and users without membership in the active group use a generated guest
+name instead. Etherpad sessions link an author to a pad group. Pad content and
+revision history may contain personal data and author information.
+
+The plugin declares this external processing in Moodle's privacy metadata, but
+does not implement Moodle privacy requests for exporting or deleting personal
+data held by Etherpad. Moodle therefore considers its privacy implementation
+incomplete and does not display this metadata in its data registry.
+Administrators must establish and verify procedures with the
+Etherpad operator for responding to requests, including author data, sessions,
+shared pad content, revision history and any server-side backups or logs. Deleting
+an entire shared pad can affect other users and is not equivalent to deleting
+one user's data. Activity backups including user data may also contain pad content
+and should be covered by the site's retention and request procedures.
+
 
 ## [Sponsors](id:sponsors)
 Browsertesting is kindly provided by [BrowserStack](https://browserstack.com)
