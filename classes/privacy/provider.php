@@ -16,6 +16,8 @@
 
 namespace mod_etherpadlite\privacy;
 
+use core_privacy\local\metadata\collection;
+
 /**
  * Privacy Subsystem implementation for mod_etherpadlite.
  *
@@ -24,14 +26,21 @@ namespace mod_etherpadlite\privacy;
  * @author      Karl Michael Reyes <michaelreyes@catalyst-ca.net>
  * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class provider implements \core_privacy\local\metadata\null_provider {
+class provider implements \core_privacy\local\metadata\provider {
     /**
-     * Get the language string identifier with the component's language
-     * file to explain why this plugin stores no data.
+     * Describe the personal data sent to the Etherpad server.
      *
-     * @return string
+     * @param collection $collection The collection of privacy metadata.
+     * @return collection The updated collection.
      */
-    public static function get_reason(): string {
-        return 'privacy:metadata';
+    public static function get_metadata(collection $collection): collection {
+        $collection->add_external_location_link('etherpad', [
+            'userid' => 'privacy:metadata:etherpad:userid',
+            'fullname' => 'privacy:metadata:etherpad:fullname',
+            'content' => 'privacy:metadata:etherpad:content',
+            'session' => 'privacy:metadata:etherpad:session',
+        ], 'privacy:metadata:etherpad');
+
+        return $collection;
     }
 }
