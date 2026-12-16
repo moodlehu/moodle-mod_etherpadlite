@@ -15,7 +15,7 @@ Feature: Show the etherpadlite activity in fullscreen
       | teacher1 | C1     | editingteacher |
       | student1 | C1     | student        |
 
-  @javascript
+  @javascript @accessibility
   Scenario: See the etherpadlite activity link as teacher
     # Set up a etherpadlite.
     When I log in as "teacher1"
@@ -29,15 +29,26 @@ Feature: Show the etherpadlite activity in fullscreen
     And I click on "testpad1" "link" in the "#section-1" "css_element"
 
     # See that the iframe is shown.
+    And "iframe.etherpadiframe[title='Etherpad: testpad1']" "css_element" should exist
+    And I set the focus on the "h3 a[title='Close']" "css_element"
+    And I press the tab key
+    And the focused element is "iframe.etherpadiframe" "css_element"
     And I switch to "etherpadiframe" class iframe
     And I should see "dummyoutput"
 
     And I switch to the main frame
-    And I click on "Fullscreen" "button"
+    And I set the focus on the "Fullscreen" "button"
+    And I press the enter key
     # See that the iframe is shown.
+    And "iframe.etherpadiframe2[title='Etherpad: testpad1']" "css_element" should be visible
+    And I set the focus on the ".etherpadmodal .modal-header a" "css_element"
+    And I press the tab key
+    And the focused element is "iframe.etherpadiframe2" "css_element"
     And I switch to "etherpadiframe2" class iframe
     And I should see "dummyoutput"
     And I switch to the main frame
-    And I click on "Restore window size" "button"
+    And I set the focus on the "Restore window size" "button"
+    And I press the enter key
+    And "iframe.etherpadiframe[title='Etherpad: testpad1']" "css_element" should be visible
 
     # And I am on "Course 1" course homepage

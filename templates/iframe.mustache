@@ -22,6 +22,7 @@
     Example context (json):
     {
         "id" : 1,
+        "name" : "Test pad",
         "minwidth" : "400px",
         "emptyurl" : "https://example.com"
     }
@@ -29,5 +30,6 @@
 }}
 
 <div class="embed-responsive" style="height:500px;min-width:{{minwidth}};">
-    <iframe class="etherpadiframe border w-100 h-100" id="etherpadiframe_{{id}}" src="{{emptyurl}}"></iframe>
+    <iframe class="etherpadiframe border w-100 h-100" id="etherpadiframe_{{id}}" src="{{emptyurl}}"
+        title="{{#str}}iframetitle, mod_etherpadlite, {{name}}{{/str}}"></iframe>
 </div>

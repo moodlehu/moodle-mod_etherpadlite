@@ -66,6 +66,7 @@ $string['etherpadlitename']                      = 'Etherpadlite Name';
 $string['fullscreen']                            = 'Fullscreen';
 $string['guestsallowed']                         = 'Guests allowed to write?';
 $string['guestsallowed_help']                    = 'This determines if guests are allowed to write in this pad. If not, they will be only able to read the content of the pad.';
+$string['iframetitle']                           = 'Etherpad: {$a}';
 $string['ignoresecurity']                        = 'Ignore security';
 $string['ignoresecuritydesc']                    = 'If you activate this the url will be allowed despite the settings for "cURL blocked hosts list" (see: curlsecurityblockedhosts).';
 $string['link_copied']                           = 'Link copied!';
